@@ -1,5 +1,6 @@
 import threading
 import requests
+import os
 from datetime import datetime
 
 # ===== FASTAPI =====
@@ -91,8 +92,8 @@ def web():
 from aiogram import Bot, Dispatcher, types
 from aiogram.utils import executor
 
-TOKEN = "8524631186:AAGwrDugbXOAatPTPnVHt0-Srw7u1wBVkPQ"
-API = "http://127.0.0.1:8000"
+TOKEN = os.environ.get("BOT_TOKEN")  # lấy từ Railway env
+API = os.environ.get("API_URL")     # link Railway
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher(bot)
@@ -102,7 +103,7 @@ async def start(msg: types.Message):
     kb = types.InlineKeyboardMarkup()
     kb.add(types.InlineKeyboardButton(
         "💸 Nhập chi tiêu",
-        web_app=types.WebAppInfo(url="http://127.0.0.1:8000")
+        web_app=types.WebAppInfo(url=API)
     ))
     await msg.answer("😈 Bot quản lí tiền", reply_markup=kb)
 
@@ -121,7 +122,8 @@ async def stats_cmd(msg: types.Message):
 # ===== RUN SONG SONG =====
 def run_api():
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
 
 def run_bot():
     executor.start_polling(dp)
